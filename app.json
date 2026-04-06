@@ -8,10 +8,16 @@
     "scheme": "haguruka",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "config": {
+        "googleMapsApiKey": "AIzaSyCAOewzKsZgJE2kR5bus15N52JomaUNCWI"
+      }
     },
+
     "android": {
+      "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -19,12 +25,19 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCAOewzKsZgJE2kR5bus15N52JomaUNCWI"
+        }
+      }
     },
+
     "web": {
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
+
     "plugins": [
       "expo-router",
       [
@@ -38,11 +51,39 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      "expo-localization",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow this app to access photos and videos as evidence.",
+          "cameraPermission": "Allow this app to use the camera to capture evidence.",
+          "microphonePermission": "Allow this app to use the microphone while recording video evidence."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow this app to record voice evidence.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow this app to access your location for emergency assistance."
+        }
       ]
     ],
+
+    "extra": {
+      "googlePlacesApiKey": "AIzaSyCAOewzKsZgJE2kR5bus15N52JomaUNCWI"
+    },
+
     "experiments": {
       "typedRoutes": true,
-      "reactCompiler": true
+      "reactCompiler": false
     }
   }
 }
