@@ -10,7 +10,18 @@ export default function RootLayout() {
   return (
     <LanguageProvider>
       <ReportProvider>
-        <Stack screenOptions={{ headerShown: false }} />
+        <Stack
+          initialRouteName="(auth)"
+          screenOptions={{
+            headerShown: false,
+            animation: "fade",
+          }}
+        >
+          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="case-details" />
+        </Stack>
+
         <StatusBar style="auto" />
       </ReportProvider>
     </LanguageProvider>

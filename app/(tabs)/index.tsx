@@ -395,7 +395,14 @@ const RED = "#C53A3A";
 const DANGER = "#C53A3A";
 const BLUE = "#1677FF";
 
-const API_BASE = process.env.EXPO_PUBLIC_API_BASE_URL;
+const RAW_API_BASE = process.env.EXPO_PUBLIC_API_BASE_URL || "";
+const CLEAN_API_BASE = RAW_API_BASE.replace(/\/+$/, "");
+const API_BASE = CLEAN_API_BASE
+  ? CLEAN_API_BASE.endsWith("/api")
+    ? CLEAN_API_BASE
+    : `${CLEAN_API_BASE}/api`
+  : "";
+
 const INITIAL_VISIBLE_REPORTS = 3;
 
 const HAGURUKA_PHONE = "REPLACE_HAGURUKA_PHONE";
@@ -403,8 +410,11 @@ const POLICE_PHONE = "112";
 
 function formatDate(value?: string | null) {
   if (!value) return "—";
+
   const d = new Date(value);
+
   if (Number.isNaN(d.getTime())) return "—";
+
   return d.toLocaleString();
 }
 
@@ -417,6 +427,7 @@ function formatRole(role?: string | null, fallback = "Not provided") {
     someone_else: "Someone Else",
     community_leader: "Community Leader",
   };
+
   return map[role || ""] || role || fallback;
 }
 
@@ -426,6 +437,7 @@ function formatLanguage(value?: string | null, fallback = "Not set") {
     rw: "Kinyarwanda",
     fr: "Français",
   };
+
   return map[value || ""] || value || fallback;
 }
 
@@ -438,6 +450,7 @@ function formatCaseType(value?: string | null) {
     child: "Child",
     other: "Other",
   };
+
   return map[value || ""] || value || "Unknown";
 }
 
@@ -446,6 +459,7 @@ function formatUrgency(value?: string | null) {
     urgent: "Urgent",
     support: "Support",
   };
+
   return map[value || ""] || value || "Unknown";
 }
 
@@ -455,6 +469,7 @@ function formatInputMode(value?: string | null) {
     media: "Media",
     audio: "Audio",
   };
+
   return map[value || ""] || value || "Unknown";
 }
 
@@ -464,6 +479,7 @@ function normalizeStatus(status?: string | null) {
 
 function isTerminalStatus(status?: string | null) {
   const s = normalizeStatus(status);
+
   return s === "closed" || s === "withdrawn" || s === "rejected";
 }
 
@@ -473,15 +489,19 @@ function getStatusColors(status?: string | null) {
   if (s === "submitted") {
     return { bg: "#E7F6EE", border: "#B8E2CA", text: GREEN };
   }
+
   if (s === "pending" || s === "under_review") {
     return { bg: "#FFF1E1", border: "#F4D2A8", text: ORANGE };
   }
+
   if (s === "rejected") {
     return { bg: "#FDEAEA", border: "#F0B9B9", text: RED };
   }
+
   if (s === "closed") {
     return { bg: "#EAF2FF", border: "#BDD3FF", text: BLUE };
   }
+
   if (s === "withdrawn") {
     return { bg: "#FFF5F5", border: "#F0CACA", text: RED };
   }
@@ -497,7 +517,9 @@ function formatFileSize(bytes?: number) {
   if (!bytes || Number.isNaN(Number(bytes))) return "—";
 
   if (bytes < 1024) return `${bytes} B`;
+
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
@@ -514,9 +536,13 @@ function getProgressIndex(status?: string | null) {
   const s = normalizeStatus(status);
 
   if (s === "submitted") return 0;
+
   if (s === "pending" || s === "under_review") return 1;
-  if (s === "in_progress" || s === "investigating" || s === "referred")
+
+  if (s === "in_progress" || s === "investigating" || s === "referred") {
     return 2;
+  }
+
   if (s === "resolved" || s === "closed") return 3;
 
   return 0;
@@ -526,7 +552,9 @@ function getProgressMessage(status: string | null | undefined, text: CopyText) {
   const s = normalizeStatus(status);
 
   if (s === "closed") return text.progressClosed;
+
   if (s === "withdrawn") return text.progressWithdrawn;
+
   if (s === "rejected") return text.progressRejected;
 
   return text.progressHint;
@@ -535,6 +563,7 @@ function getProgressMessage(status: string | null | undefined, text: CopyText) {
 export default function TabsDashboard() {
   const { language } = useLanguage() as { language: LanguageKey };
   const { resetReport } = useReport() as { resetReport: () => void };
+
   const text = useMemo(() => COPY[language] || COPY.en, [language]);
 
   const [reports, setReports] = useState<ReportItem[]>([]);
@@ -576,14 +605,18 @@ export default function TabsDashboard() {
 
         const res = (await fetchVictimReports(1)) as FetchVictimReportsResponse;
         const items = res?.data?.data || [];
+
         setReports(items);
       } catch (err: unknown) {
         console.log("Dashboard load error =", err);
+
         const message =
           err instanceof Error ? err.message : "Failed to load reports.";
+
         Alert.alert(text.errorTitle, message);
       } finally {
         if (showLoader) setLoading(false);
+
         setRefreshing(false);
       }
     },
@@ -599,6 +632,7 @@ export default function TabsDashboard() {
 
   const onRefresh = async () => {
     setRefreshing(true);
+
     await loadReports(false);
   };
 
@@ -610,13 +644,19 @@ export default function TabsDashboard() {
         style: "destructive",
         onPress: async () => {
           try {
-            await AsyncStorage.multiRemove(["auth_token", "auth_user"]);
+            await AsyncStorage.multiRemove([
+              "auth_token",
+              "auth_user",
+              "token",
+              "user",
+            ]);
           } catch (error) {
             console.log("Logout storage clear error =", error);
           }
 
           resetReport();
-          router.replace("/language" as Href);
+
+          router.replace("/(auth)/signin" as Href);
         },
       },
     ]);
@@ -626,6 +666,7 @@ export default function TabsDashboard() {
     setReports((prev) =>
       prev.map((item) => (item.id === updatedReport.id ? updatedReport : item))
     );
+
     setSelectedReport(updatedReport);
   };
 
@@ -651,6 +692,7 @@ export default function TabsDashboard() {
         text.errorTitle,
         label === "haguruka" ? text.replaceHagurukaNumber : text.callError
       );
+
       return;
     }
 
@@ -660,12 +702,14 @@ export default function TabsDashboard() {
 
       if (!supported) {
         Alert.alert(text.errorTitle, text.callError);
+
         return;
       }
 
       await Linking.openURL(url);
     } catch (error) {
       console.log("Call error =", error);
+
       Alert.alert(text.errorTitle, text.callError);
     }
   };
@@ -676,6 +720,7 @@ export default function TabsDashboard() {
         text.errorTitle,
         "API URL is missing. Please check your .env file."
       );
+
       return;
     }
 
@@ -684,7 +729,7 @@ export default function TabsDashboard() {
 
       const token = await AsyncStorage.getItem("auth_token");
 
-      const response = await fetch(`${API_BASE}/api/victim-reports/quick-emergency`, {
+      const response = await fetch(`${API_BASE}/victim-reports/quick-emergency`, {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -724,8 +769,10 @@ export default function TabsDashboard() {
       );
     } catch (err: unknown) {
       console.log("Quick emergency error =", err);
+
       const message =
         err instanceof Error ? err.message : text.quickEmergencyFailed;
+
       Alert.alert(text.errorTitle, message);
     } finally {
       setEmergencyLoading(false);
@@ -748,6 +795,7 @@ export default function TabsDashboard() {
 
     if (isTerminalStatus(selectedReport.status)) {
       Alert.alert(text.errorTitle, text.caseAlreadyFinalized);
+
       return;
     }
 
@@ -762,6 +810,7 @@ export default function TabsDashboard() {
 
     if (!actionReason.trim()) {
       Alert.alert(text.errorTitle, text.reasonRequired);
+
       return;
     }
 
@@ -769,7 +818,7 @@ export default function TabsDashboard() {
       setActionLoading(true);
 
       const token = await AsyncStorage.getItem("auth_token");
-      const endpoint = `${API_BASE}/api/victim-reports/${selectedReport.id}/${actionMode}`;
+      const endpoint = `${API_BASE}/victim-reports/${selectedReport.id}/${actionMode}`;
 
       const response = await fetch(endpoint, {
         method: "POST",
@@ -809,7 +858,9 @@ export default function TabsDashboard() {
       Alert.alert(text.caseManagement, result?.message || text.actionSuccess);
     } catch (err: unknown) {
       console.log("Case action error =", err);
+
       const message = err instanceof Error ? err.message : text.actionFailed;
+
       Alert.alert(text.errorTitle, message);
     } finally {
       setActionLoading(false);
@@ -821,6 +872,7 @@ export default function TabsDashboard() {
   ).length;
 
   const latest = reports[0] || null;
+
   const visibleReports = showAllReports
     ? reports
     : reports.slice(0, INITIAL_VISIBLE_REPORTS);
@@ -863,6 +915,7 @@ export default function TabsDashboard() {
             <View style={styles.avatar}>
               <Ionicons name="person-outline" size={22} color={PURPLE} />
             </View>
+
             <View style={{ flex: 1 }}>
               <Text style={styles.cardTitle}>{text.reporterId}</Text>
               <Text style={styles.cardSub}>{text.anonymous}</Text>
@@ -902,7 +955,7 @@ export default function TabsDashboard() {
 
         <View style={styles.actionGrid}>
           <Pressable
-            onPress={() => router.push("/language" as Href)}
+            onPress={() => router.push("/(tabs)/new-report" as Href)}
             style={styles.primaryBtn}
           >
             <Ionicons name="add-circle-outline" size={20} color="#fff" />
@@ -959,7 +1012,10 @@ export default function TabsDashboard() {
                     <View
                       style={[
                         styles.badge,
-                        { backgroundColor: sc.bg, borderColor: sc.border },
+                        {
+                          backgroundColor: sc.bg,
+                          borderColor: sc.border,
+                        },
                       ]}
                     >
                       <Text style={[styles.badgeText, { color: sc.text }]}>
@@ -1007,6 +1063,7 @@ export default function TabsDashboard() {
                 <Text style={styles.showMoreBtnText}>
                   {showAllReports ? text.showLess : text.showMore}
                 </Text>
+
                 <Ionicons
                   name={showAllReports ? "chevron-up" : "chevron-down"}
                   size={18}
@@ -1028,6 +1085,7 @@ export default function TabsDashboard() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{text.reportDetails}</Text>
+
               <Pressable onPress={closeReportModal} style={styles.modalCloseBtn}>
                 <Ionicons name="close" size={22} color={TEXT_DARK} />
               </Pressable>
@@ -1054,6 +1112,7 @@ export default function TabsDashboard() {
               {showTracker && (
                 <View style={styles.progressCard}>
                   <Text style={styles.progressTitle}>{text.caseProgress}</Text>
+
                   <Text style={styles.progressSubText}>
                     {text.currentStage}:{" "}
                     <Text style={styles.progressCurrentValue}>
@@ -1064,6 +1123,7 @@ export default function TabsDashboard() {
                   <View style={styles.progressStepsWrap}>
                     {progressSteps.map((step, index) => {
                       const completed = index <= progressIndex;
+
                       return (
                         <View key={step.key} style={styles.progressStepRow}>
                           <View
@@ -1076,6 +1136,7 @@ export default function TabsDashboard() {
                                 styles.progressDotMuted,
                             ]}
                           />
+
                           <View style={{ flex: 1 }}>
                             <Text
                               style={[
@@ -1161,6 +1222,7 @@ export default function TabsDashboard() {
 
               <View style={styles.detailSection}>
                 <Text style={styles.detailSectionTitle}>{text.details}</Text>
+
                 <Text style={styles.detailParagraph}>
                   {selectedReport?.details?.trim()
                     ? selectedReport.details
@@ -1169,7 +1231,9 @@ export default function TabsDashboard() {
               </View>
 
               <View style={styles.detailSection}>
-                <Text style={styles.detailSectionTitle}>{text.evidenceList}</Text>
+                <Text style={styles.detailSectionTitle}>
+                  {text.evidenceList}
+                </Text>
 
                 {selectedReport?.evidences?.length ? (
                   selectedReport.evidences.map((item) => (
@@ -1179,10 +1243,12 @@ export default function TabsDashboard() {
                         size={18}
                         color={PURPLE}
                       />
+
                       <View style={{ flex: 1 }}>
                         <Text style={styles.evidenceName}>
                           {item.file_name || "file"}
                         </Text>
+
                         <Text style={styles.evidenceMeta}>
                           {item.file_type || "unknown"} •{" "}
                           {formatFileSize(item.file_size)}
@@ -1210,7 +1276,9 @@ export default function TabsDashboard() {
                     onPress={() => startCaseAction("withdraw")}
                   >
                     <Ionicons name="arrow-undo-outline" size={18} color="#fff" />
-                    <Text style={styles.manageBtnText}>{text.withdrawCase}</Text>
+                    <Text style={styles.manageBtnText}>
+                      {text.withdrawCase}
+                    </Text>
                   </Pressable>
 
                   <Pressable
@@ -1221,7 +1289,11 @@ export default function TabsDashboard() {
                     disabled={caseFinalized || actionLoading}
                     onPress={() => startCaseAction("close")}
                   >
-                    <Ionicons name="checkmark-done-outline" size={18} color="#fff" />
+                    <Ionicons
+                      name="checkmark-done-outline"
+                      size={18}
+                      color="#fff"
+                    />
                     <Text style={styles.manageBtnText}>
                       {text.closeCaseAction}
                     </Text>
@@ -1231,6 +1303,7 @@ export default function TabsDashboard() {
                 {actionMode && (
                   <View style={styles.reasonCard}>
                     <Text style={styles.reasonLabel}>{text.reasonLabel}</Text>
+
                     <TextInput
                       value={actionReason}
                       onChangeText={setActionReason}
@@ -1281,7 +1354,9 @@ export default function TabsDashboard() {
                   onPress={() => handleCall(HAGURUKA_PHONE, "haguruka")}
                 >
                   <Ionicons name="call-outline" size={18} color="#fff" />
-                  <Text style={styles.modalActionText}>{text.callHaguruka}</Text>
+                  <Text style={styles.modalActionText}>
+                    {text.callHaguruka}
+                  </Text>
                 </Pressable>
 
                 <Pressable
