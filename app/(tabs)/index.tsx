@@ -34,6 +34,56 @@ type EvidenceItem = {
   file_url?: string;
 };
 
+type UserLite = {
+  id?: number;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+};
+
+type FollowUpTaskItem = {
+  id: number;
+  task_code?: string;
+  victim_report_id?: number;
+  case_code?: string;
+  title?: string | null;
+  description?: string | null;
+  priority?: string | null;
+  status?: string | null;
+  due_date?: string | null;
+  completed_at?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  created_by?: number | null;
+  assigned_to?: number | null;
+  creator?: UserLite | null;
+  assignee?: UserLite | null;
+};
+
+type AppointmentItem = {
+  id: number;
+  appointment_code?: string;
+  victim_report_id?: number | null;
+  case_code?: string;
+  client_name?: string | null;
+  client_phone?: string | null;
+  client_email?: string | null;
+  appointment_type?: string | null;
+  district?: string | null;
+  scheduled_at?: string | null;
+  scheduled_date?: string | null;
+  scheduled_time?: string | null;
+  status?: string | null;
+  notes?: string | null;
+  assigned_to?: number | null;
+  assignee?: UserLite | null;
+  creator?: UserLite | null;
+  completed_at?: string | null;
+  cancelled_at?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+};
+
 type ReportItem = {
   id: number;
   language?: string | null;
@@ -66,6 +116,18 @@ type CaseActionResponse = {
   success?: boolean;
   message?: string;
   data?: ReportItem;
+};
+
+type FollowUpTasksResponse = {
+  success?: boolean;
+  message?: string;
+  data?: FollowUpTaskItem[] | { data?: FollowUpTaskItem[] };
+};
+
+type AppointmentsResponse = {
+  success?: boolean;
+  message?: string;
+  data?: AppointmentItem[] | { data?: AppointmentItem[] };
 };
 
 type ProgressStep = {
@@ -144,6 +206,36 @@ type CopyText = {
   actionSuccess: string;
   actionFailed: string;
   caseAlreadyFinalized: string;
+
+  adminFollowUp: string;
+  adminFollowUpHint: string;
+  refreshFollowUp: string;
+  loadingFollowUp: string;
+  noFollowUp: string;
+  followUpLoadFailed: string;
+  taskTitle: string;
+  taskDescription: string;
+  priority: string;
+  assignedTo: string;
+  createdBy: string;
+  dueDate: string;
+  completedAt: string;
+  updatedAt: string;
+
+  appointments: string;
+  appointmentsHint: string;
+  refreshAppointments: string;
+  loadingAppointments: string;
+  noAppointments: string;
+  appointmentLoadFailed: string;
+  appointmentType: string;
+  scheduledAt: string;
+  district: string;
+  client: string;
+  notes: string;
+
+  openEvidence: string;
+  evidenceOpenError: string;
 };
 
 const COPY: Record<LanguageKey, CopyText> = {
@@ -223,7 +315,40 @@ const COPY: Record<LanguageKey, CopyText> = {
     actionFailed: "Failed to update case.",
     caseAlreadyFinalized:
       "This case is already finalized and can no longer be changed.",
+
+    adminFollowUp: "Admin Follow-Up",
+    adminFollowUpHint:
+      "These are follow-up actions added by Haguruka staff or admin for this case.",
+    refreshFollowUp: "Refresh Follow-Up",
+    loadingFollowUp: "Loading follow-up tasks...",
+    noFollowUp: "No admin follow-up has been added to this case yet.",
+    followUpLoadFailed: "Failed to load follow-up tasks.",
+    taskTitle: "Task",
+    taskDescription: "Description",
+    priority: "Priority",
+    assignedTo: "Assigned To",
+    createdBy: "Created By",
+    dueDate: "Due Date",
+    completedAt: "Completed At",
+    updatedAt: "Updated At",
+
+    appointments: "Appointments",
+    appointmentsHint:
+      "These are appointments scheduled by admin or staff for this case.",
+    refreshAppointments: "Refresh Appointments",
+    loadingAppointments: "Loading appointments...",
+    noAppointments: "No appointment has been scheduled for this case yet.",
+    appointmentLoadFailed: "Failed to load appointments.",
+    appointmentType: "Appointment Type",
+    scheduledAt: "Scheduled At",
+    district: "District",
+    client: "Client",
+    notes: "Notes",
+
+    openEvidence: "Open Evidence",
+    evidenceOpenError: "Unable to open this evidence file.",
   },
+
   rw: {
     greeting: "Imbonerahamwe ya Raporo",
     subtitle:
@@ -301,7 +426,40 @@ const COPY: Record<LanguageKey, CopyText> = {
     actionFailed: "Guhindura raporo byanze.",
     caseAlreadyFinalized:
       "Iyi raporo yararangiye kandi ntigishobora guhindurwa.",
+
+    adminFollowUp: "Ibikorwa Bikurikira by'Admin",
+    adminFollowUpHint:
+      "Ibi ni ibikorwa byo gukurikirana byashyizweho n'abakozi ba Haguruka cyangwa admin kuri iyi raporo.",
+    refreshFollowUp: "Ongera Ugarure Ibikorwa",
+    loadingFollowUp: "Turimo kuzana ibikorwa byo gukurikirana...",
+    noFollowUp: "Nta gikorwa cyo gukurikirana admin yashyize kuri iyi raporo.",
+    followUpLoadFailed: "Kuzana ibikorwa byo gukurikirana byanze.",
+    taskTitle: "Igikorwa",
+    taskDescription: "Ibisobanuro",
+    priority: "Ubwihutirwe",
+    assignedTo: "Yahawe",
+    createdBy: "Yashyizweho na",
+    dueDate: "Itariki ntarengwa",
+    completedAt: "Yarangiye",
+    updatedAt: "Yahinduwe",
+
+    appointments: "Amasaha yo Guhura",
+    appointmentsHint:
+      "Aya ni amasaha yashyizweho na admin cyangwa abakozi kuri iyi raporo.",
+    refreshAppointments: "Ongera Ugarure Amasaha",
+    loadingAppointments: "Turimo kuzana amasaha...",
+    noAppointments: "Nta saha yo guhura yashyizwe kuri iyi raporo.",
+    appointmentLoadFailed: "Kuzana amasaha byanze.",
+    appointmentType: "Ubwoko bw'Isaha",
+    scheduledAt: "Igihe Giteganyijwe",
+    district: "Akarere",
+    client: "Umukiriya",
+    notes: "Inyandiko",
+
+    openEvidence: "Fungura Ikimenyetso",
+    evidenceOpenError: "Ntibishoboka gufungura iyi dosiye y'ikimenyetso.",
   },
+
   fr: {
     greeting: "Tableau de bord des cas",
     subtitle:
@@ -379,6 +537,38 @@ const COPY: Record<LanguageKey, CopyText> = {
     actionFailed: "Échec de la mise à jour du cas.",
     caseAlreadyFinalized:
       "Ce cas est déjà finalisé et ne peut plus être modifié.",
+
+    adminFollowUp: "Suivi Admin",
+    adminFollowUpHint:
+      "Voici les actions de suivi ajoutées par le personnel Haguruka ou l'administrateur pour ce cas.",
+    refreshFollowUp: "Actualiser le suivi",
+    loadingFollowUp: "Chargement des tâches de suivi...",
+    noFollowUp: "Aucun suivi admin n'a encore été ajouté à ce cas.",
+    followUpLoadFailed: "Échec du chargement des tâches de suivi.",
+    taskTitle: "Tâche",
+    taskDescription: "Description",
+    priority: "Priorité",
+    assignedTo: "Assigné à",
+    createdBy: "Créé par",
+    dueDate: "Date limite",
+    completedAt: "Terminé le",
+    updatedAt: "Mis à jour le",
+
+    appointments: "Rendez-vous",
+    appointmentsHint:
+      "Voici les rendez-vous planifiés par l'administrateur ou le personnel pour ce cas.",
+    refreshAppointments: "Actualiser les rendez-vous",
+    loadingAppointments: "Chargement des rendez-vous...",
+    noAppointments: "Aucun rendez-vous n'a encore été planifié pour ce cas.",
+    appointmentLoadFailed: "Échec du chargement des rendez-vous.",
+    appointmentType: "Type de rendez-vous",
+    scheduledAt: "Planifié le",
+    district: "District",
+    client: "Client",
+    notes: "Notes",
+
+    openEvidence: "Ouvrir la preuve",
+    evidenceOpenError: "Impossible d'ouvrir ce fichier de preuve.",
   },
 };
 
@@ -403,6 +593,8 @@ const API_BASE = CLEAN_API_BASE
     : `${CLEAN_API_BASE}/api`
   : "";
 
+const API_ROOT = API_BASE.replace(/\/api$/, "");
+
 const INITIAL_VISIBLE_REPORTS = 3;
 
 const HAGURUKA_PHONE = "REPLACE_HAGURUKA_PHONE";
@@ -410,11 +602,8 @@ const POLICE_PHONE = "112";
 
 function formatDate(value?: string | null) {
   if (!value) return "—";
-
   const d = new Date(value);
-
   if (Number.isNaN(d.getTime())) return "—";
-
   return d.toLocaleString();
 }
 
@@ -449,6 +638,7 @@ function formatCaseType(value?: string | null) {
     economic: "Economic",
     child: "Child",
     other: "Other",
+    emergency: "Emergency",
   };
 
   return map[value || ""] || value || "Unknown";
@@ -457,7 +647,10 @@ function formatCaseType(value?: string | null) {
 function formatUrgency(value?: string | null) {
   const map: Record<string, string> = {
     urgent: "Urgent",
+    high: "High",
     support: "Support",
+    medium: "Medium",
+    low: "Low",
   };
 
   return map[value || ""] || value || "Unknown";
@@ -468,6 +661,18 @@ function formatInputMode(value?: string | null) {
     text: "Text",
     media: "Media",
     audio: "Audio",
+    quick_emergency: "Quick Emergency",
+  };
+
+  return map[value || ""] || value || "Unknown";
+}
+
+function formatAppointmentType(value?: string | null) {
+  const map: Record<string, string> = {
+    phone_call: "Phone Call",
+    in_person: "In-Person Meeting",
+    isange_referral: "Isange Referral",
+    police_referral: "Police Referral",
   };
 
   return map[value || ""] || value || "Unknown";
@@ -479,7 +684,6 @@ function normalizeStatus(status?: string | null) {
 
 function isTerminalStatus(status?: string | null) {
   const s = normalizeStatus(status);
-
   return s === "closed" || s === "withdrawn" || s === "rejected";
 }
 
@@ -492,6 +696,14 @@ function getStatusColors(status?: string | null) {
 
   if (s === "pending" || s === "under_review") {
     return { bg: "#FFF1E1", border: "#F4D2A8", text: ORANGE };
+  }
+
+  if (s === "in_progress" || s === "investigating" || s === "referred") {
+    return { bg: "#EAF2FF", border: "#BDD3FF", text: BLUE };
+  }
+
+  if (s === "resolved") {
+    return { bg: "#E7F6EE", border: "#B8E2CA", text: GREEN };
   }
 
   if (s === "rejected") {
@@ -509,17 +721,69 @@ function getStatusColors(status?: string | null) {
   return { bg: "#EEE9FB", border: "#D4C7F4", text: PURPLE };
 }
 
+function getTaskStatusColors(status?: string | null) {
+  const s = normalizeStatus(status);
+
+  if (s === "done" || s === "completed") {
+    return { bg: "#E7F6EE", border: "#B8E2CA", text: GREEN };
+  }
+
+  if (s === "in_progress" || s === "scheduled") {
+    return { bg: "#EAF2FF", border: "#BDD3FF", text: BLUE };
+  }
+
+  if (s === "cancelled") {
+    return { bg: "#FDEAEA", border: "#F0B9B9", text: RED };
+  }
+
+  return { bg: "#FFF1E1", border: "#F4D2A8", text: ORANGE };
+}
+
+function getPriorityColors(priority?: string | null) {
+  const p = String(priority || "").toLowerCase();
+
+  if (p === "high") {
+    return { bg: "#FDEAEA", border: "#F0B9B9", text: RED };
+  }
+
+  if (p === "medium") {
+    return { bg: "#FFF1E1", border: "#F4D2A8", text: ORANGE };
+  }
+
+  return { bg: "#EEE9FB", border: "#D4C7F4", text: PURPLE };
+}
+
+function formatTaskStatus(value?: string | null) {
+  const map: Record<string, string> = {
+    pending: "Pending",
+    in_progress: "In Progress",
+    done: "Done",
+    cancelled: "Cancelled",
+    scheduled: "Scheduled",
+    completed: "Completed",
+  };
+
+  return map[value || ""] || value || "Unknown";
+}
+
+function formatPriority(value?: string | null) {
+  const map: Record<string, string> = {
+    high: "High",
+    medium: "Medium",
+    low: "Low",
+  };
+
+  return map[value || ""] || value || "Unknown";
+}
+
 function isValidPhoneNumber(value: string) {
   return /^\+?\d+$/.test(String(value || "").trim());
 }
 
 function formatFileSize(bytes?: number) {
   if (!bytes || Number.isNaN(Number(bytes))) return "—";
-
   if (bytes < 1024) return `${bytes} B`;
-
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
@@ -532,32 +796,127 @@ function getProgressSteps(text: CopyText): ProgressStep[] {
   ];
 }
 
-function getProgressIndex(status?: string | null) {
+function getProgressIndex(status?: string | null, tasks: FollowUpTaskItem[] = []) {
   const s = normalizeStatus(status);
 
-  if (s === "submitted") return 0;
+  const hasInProgressTask = tasks.some(
+    (task) => normalizeStatus(task.status) === "in_progress"
+  );
 
-  if (s === "pending" || s === "under_review") return 1;
+  const hasPendingTask = tasks.some(
+    (task) => normalizeStatus(task.status) === "pending"
+  );
 
-  if (s === "in_progress" || s === "investigating" || s === "referred") {
+  const hasDoneTask = tasks.some((task) => normalizeStatus(task.status) === "done");
+
+  const allFinished =
+    tasks.length > 0 &&
+    tasks.every((task) =>
+      ["done", "cancelled"].includes(normalizeStatus(task.status))
+    );
+
+  if (s === "resolved" || s === "closed" || (allFinished && hasDoneTask)) {
+    return 3;
+  }
+
+  if (
+    s === "in_progress" ||
+    s === "investigating" ||
+    s === "referred" ||
+    hasInProgressTask
+  ) {
     return 2;
   }
 
-  if (s === "resolved" || s === "closed") return 3;
+  if (s === "pending" || s === "under_review" || hasPendingTask || tasks.length > 0) {
+    return 1;
+  }
 
   return 0;
 }
 
-function getProgressMessage(status: string | null | undefined, text: CopyText) {
+function getProgressMessage(
+  status: string | null | undefined,
+  text: CopyText,
+  tasks: FollowUpTaskItem[]
+) {
   const s = normalizeStatus(status);
 
   if (s === "closed") return text.progressClosed;
-
   if (s === "withdrawn") return text.progressWithdrawn;
-
   if (s === "rejected") return text.progressRejected;
 
+  if (tasks.length > 0) {
+    const pending = tasks.filter(
+      (task) => normalizeStatus(task.status) === "pending"
+    ).length;
+
+    const inProgress = tasks.filter(
+      (task) => normalizeStatus(task.status) === "in_progress"
+    ).length;
+
+    const done = tasks.filter(
+      (task) => normalizeStatus(task.status) === "done"
+    ).length;
+
+    const cancelled = tasks.filter(
+      (task) => normalizeStatus(task.status) === "cancelled"
+    ).length;
+
+    return `Follow-up summary: ${tasks.length} task(s). Pending: ${pending}, In progress: ${inProgress}, Done: ${done}, Cancelled: ${cancelled}.`;
+  }
+
   return text.progressHint;
+}
+
+function extractFollowUpTasks(result: FollowUpTasksResponse | null) {
+  const payload = result?.data;
+
+  if (Array.isArray(payload)) return payload;
+
+  if (payload && !Array.isArray(payload) && Array.isArray(payload.data)) {
+    return payload.data;
+  }
+
+  return [];
+}
+
+function extractAppointments(result: AppointmentsResponse | null) {
+  const payload = result?.data;
+
+  if (Array.isArray(payload)) return payload;
+
+  if (payload && !Array.isArray(payload) && Array.isArray(payload.data)) {
+    return payload.data;
+  }
+
+  return [];
+}
+
+function getUserName(user?: UserLite | null, fallback = "Unknown") {
+  return user?.name || fallback;
+}
+
+function buildEvidenceUrl(fileUrl?: string | null) {
+  if (!fileUrl) return "";
+
+  const clean = String(fileUrl).trim();
+
+  if (!clean) return "";
+
+  if (clean.startsWith("http://") || clean.startsWith("https://")) {
+    return clean;
+  }
+
+  if (clean.startsWith("/storage/")) {
+    return `${API_ROOT}${clean}`;
+  }
+
+  if (clean.startsWith("storage/")) {
+    return `${API_ROOT}/${clean}`;
+  }
+
+  return `${API_ROOT}/${clean.replace(/^\/+/, "")}`;
 }
 
 export default function TabsDashboard() {
@@ -578,8 +937,30 @@ export default function TabsDashboard() {
   const [actionReason, setActionReason] = useState<string>("");
   const [actionLoading, setActionLoading] = useState<boolean>(false);
 
+  const [followUpTasksByCaseId, setFollowUpTasksByCaseId] = useState<
+    Record<number, FollowUpTaskItem[]>
+  >({});
+  const [followUpLoading, setFollowUpLoading] = useState<boolean>(false);
+  const [followUpError, setFollowUpError] = useState<string>("");
+
+  const [appointmentsByCaseId, setAppointmentsByCaseId] = useState<
+    Record<number, AppointmentItem[]>
+  >({});
+  const [appointmentLoading, setAppointmentLoading] = useState<boolean>(false);
+  const [appointmentError, setAppointmentError] = useState<string>("");
+
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const moveAnim = useRef(new Animated.Value(18)).current;
+
+  const selectedFollowUps = useMemo(() => {
+    if (!selectedReport?.id) return [];
+    return followUpTasksByCaseId[selectedReport.id] || [];
+  }, [followUpTasksByCaseId, selectedReport?.id]);
+
+  const selectedAppointments = useMemo(() => {
+    if (!selectedReport?.id) return [];
+    return appointmentsByCaseId[selectedReport.id] || [];
+  }, [appointmentsByCaseId, selectedReport?.id]);
 
   const animateIn = useCallback(() => {
     Animated.parallel([
@@ -616,11 +997,134 @@ export default function TabsDashboard() {
         Alert.alert(text.errorTitle, message);
       } finally {
         if (showLoader) setLoading(false);
-
         setRefreshing(false);
       }
     },
     [text.errorTitle]
+  );
+
+  const loadCaseFollowUps = useCallback(
+    async (caseId: number, force = false) => {
+      if (!API_BASE) {
+        setFollowUpError("API URL is missing. Please check your .env file.");
+        return;
+      }
+
+      if (!force && followUpTasksByCaseId[caseId]) {
+        return;
+      }
+
+      try {
+        setFollowUpLoading(true);
+        setFollowUpError("");
+
+        const token = await AsyncStorage.getItem("auth_token");
+
+        const response = await fetch(
+          `${API_BASE}/victim-reports/${caseId}/follow-up-tasks`,
+          {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+          }
+        );
+
+        const rawText = await response.text();
+        let result: FollowUpTasksResponse | null = null;
+
+        try {
+          result = JSON.parse(rawText) as FollowUpTasksResponse;
+        } catch {
+          result = null;
+        }
+
+        if (!response.ok || result?.success === false) {
+          throw new Error(result?.message || text.followUpLoadFailed);
+        }
+
+        const tasks = extractFollowUpTasks(result);
+
+        setFollowUpTasksByCaseId((prev) => ({
+          ...prev,
+          [caseId]: tasks,
+        }));
+      } catch (err: unknown) {
+        console.log("Follow-up load error =", err);
+
+        const message =
+          err instanceof Error ? err.message : text.followUpLoadFailed;
+
+        setFollowUpError(message);
+      } finally {
+        setFollowUpLoading(false);
+      }
+    },
+    [followUpTasksByCaseId, text.followUpLoadFailed]
+  );
+
+  const loadCaseAppointments = useCallback(
+    async (caseId: number, force = false) => {
+      if (!API_BASE) {
+        setAppointmentError("API URL is missing. Please check your .env file.");
+        return;
+      }
+
+      if (!force && appointmentsByCaseId[caseId]) {
+        return;
+      }
+
+      try {
+        setAppointmentLoading(true);
+        setAppointmentError("");
+
+        const token = await AsyncStorage.getItem("auth_token");
+
+        const response = await fetch(
+          `${API_BASE}/appointments?victim_report_id=${caseId}&per_page=100`,
+          {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+          }
+        );
+
+        const rawText = await response.text();
+        let result: AppointmentsResponse | null = null;
+
+        try {
+          result = JSON.parse(rawText) as AppointmentsResponse;
+        } catch {
+          result = null;
+        }
+
+        if (!response.ok || result?.success === false) {
+          throw new Error(result?.message || text.appointmentLoadFailed);
+        }
+
+        const appointments = extractAppointments(result);
+
+        setAppointmentsByCaseId((prev) => ({
+          ...prev,
+          [caseId]: appointments,
+        }));
+      } catch (err: unknown) {
+        console.log("Appointment load error =", err);
+
+        const message =
+          err instanceof Error ? err.message : text.appointmentLoadFailed;
+
+        setAppointmentError(message);
+      } finally {
+        setAppointmentLoading(false);
+      }
+    },
+    [appointmentsByCaseId, text.appointmentLoadFailed]
   );
 
   useFocusEffect(
@@ -632,7 +1136,8 @@ export default function TabsDashboard() {
 
   const onRefresh = async () => {
     setRefreshing(true);
-
+    setFollowUpTasksByCaseId({});
+    setAppointmentsByCaseId({});
     await loadReports(false);
   };
 
@@ -676,6 +1181,11 @@ export default function TabsDashboard() {
     setShowTracker(true);
     setActionMode(null);
     setActionReason("");
+    setFollowUpError("");
+    setAppointmentError("");
+
+    void loadCaseFollowUps(report.id, true);
+    void loadCaseAppointments(report.id, true);
   };
 
   const closeReportModal = () => {
@@ -684,6 +1194,31 @@ export default function TabsDashboard() {
     setShowTracker(true);
     setActionMode(null);
     setActionReason("");
+    setFollowUpError("");
+    setAppointmentError("");
+  };
+
+  const handleOpenEvidence = async (fileUrl?: string | null) => {
+    const url = buildEvidenceUrl(fileUrl);
+
+    if (!url) {
+      Alert.alert(text.errorTitle, text.evidenceOpenError);
+      return;
+    }
+
+    try {
+      const supported = await Linking.canOpenURL(url);
+
+      if (!supported) {
+        Alert.alert(text.errorTitle, text.evidenceOpenError);
+        return;
+      }
+
+      await Linking.openURL(url);
+    } catch (error) {
+      console.log("Open evidence error =", error);
+      Alert.alert(text.errorTitle, text.evidenceOpenError);
+    }
   };
 
   const handleCall = async (phone: string, label: "haguruka" | "police") => {
@@ -702,14 +1237,12 @@ export default function TabsDashboard() {
 
       if (!supported) {
         Alert.alert(text.errorTitle, text.callError);
-
         return;
       }
 
       await Linking.openURL(url);
     } catch (error) {
       console.log("Call error =", error);
-
       Alert.alert(text.errorTitle, text.callError);
     }
   };
@@ -761,6 +1294,9 @@ export default function TabsDashboard() {
         setSelectedReport(result.data);
         setModalVisible(true);
         setShowTracker(true);
+
+        void loadCaseFollowUps(result.data.id, true);
+        void loadCaseAppointments(result.data.id, true);
       }
 
       Alert.alert(
@@ -795,7 +1331,6 @@ export default function TabsDashboard() {
 
     if (isTerminalStatus(selectedReport.status)) {
       Alert.alert(text.errorTitle, text.caseAlreadyFinalized);
-
       return;
     }
 
@@ -810,7 +1345,6 @@ export default function TabsDashboard() {
 
     if (!actionReason.trim()) {
       Alert.alert(text.errorTitle, text.reasonRequired);
-
       return;
     }
 
@@ -867,9 +1401,10 @@ export default function TabsDashboard() {
     }
   };
 
-  const urgentCases = reports.filter(
-    (r) => String(r?.urgency || "").toLowerCase() === "urgent"
-  ).length;
+  const urgentCases = reports.filter((r) => {
+    const u = String(r?.urgency || "").toLowerCase();
+    return u === "urgent" || u === "high";
+  }).length;
 
   const latest = reports[0] || null;
 
@@ -878,8 +1413,12 @@ export default function TabsDashboard() {
     : reports.slice(0, INITIAL_VISIBLE_REPORTS);
 
   const progressSteps = getProgressSteps(text);
-  const progressIndex = getProgressIndex(selectedReport?.status);
-  const progressMessage = getProgressMessage(selectedReport?.status, text);
+  const progressIndex = getProgressIndex(selectedReport?.status, selectedFollowUps);
+  const progressMessage = getProgressMessage(
+    selectedReport?.status,
+    text,
+    selectedFollowUps
+  );
   const caseFinalized = isTerminalStatus(selectedReport?.status);
 
   return (
@@ -1254,10 +1793,330 @@ export default function TabsDashboard() {
                           {formatFileSize(item.file_size)}
                         </Text>
                       </View>
+
+                      <Pressable
+                        style={styles.openEvidenceBtn}
+                        onPress={() => handleOpenEvidence(item.file_url)}
+                      >
+                        <Text style={styles.openEvidenceText}>
+                          {text.openEvidence}
+                        </Text>
+                      </Pressable>
                     </View>
                   ))
                 ) : (
                   <Text style={styles.detailParagraph}>{text.noEvidence}</Text>
+                )}
+              </View>
+
+              <View style={styles.detailSection}>
+                <View style={styles.followUpHeaderRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.detailSectionTitle}>
+                      {text.adminFollowUp}
+                    </Text>
+                    <Text style={styles.followUpHint}>
+                      {text.adminFollowUpHint}
+                    </Text>
+                  </View>
+
+                  <Pressable
+                    style={styles.followUpRefreshBtn}
+                    disabled={!selectedReport || followUpLoading}
+                    onPress={() => {
+                      if (selectedReport?.id) {
+                        void loadCaseFollowUps(selectedReport.id, true);
+                      }
+                    }}
+                  >
+                    {followUpLoading ? (
+                      <ActivityIndicator color={PURPLE} size="small" />
+                    ) : (
+                      <Ionicons name="refresh" size={17} color={PURPLE} />
+                    )}
+                  </Pressable>
+                </View>
+
+                {followUpLoading ? (
+                  <View style={styles.followUpLoadingBox}>
+                    <ActivityIndicator color={PURPLE} />
+                    <Text style={styles.followUpLoadingText}>
+                      {text.loadingFollowUp}
+                    </Text>
+                  </View>
+                ) : followUpError ? (
+                  <View style={styles.followUpErrorBox}>
+                    <Ionicons name="alert-circle-outline" size={18} color={RED} />
+                    <Text style={styles.followUpErrorText}>{followUpError}</Text>
+                  </View>
+                ) : selectedFollowUps.length === 0 ? (
+                  <View style={styles.followUpEmptyBox}>
+                    <MaterialCommunityIcons
+                      name="clipboard-text-clock-outline"
+                      size={24}
+                      color={PURPLE}
+                    />
+                    <Text style={styles.followUpEmptyText}>
+                      {text.noFollowUp}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={styles.followUpList}>
+                    {selectedFollowUps.map((task) => {
+                      const taskStatusColors = getTaskStatusColors(task.status);
+                      const priorityColors = getPriorityColors(task.priority);
+
+                      return (
+                        <View key={task.id} style={styles.followUpTaskCard}>
+                          <View style={styles.followUpTaskTop}>
+                            <View style={{ flex: 1 }}>
+                              <Text style={styles.followUpTaskCode}>
+                                {task.task_code || `T-${task.id}`}
+                              </Text>
+                              <Text style={styles.followUpTaskTitle}>
+                                {task.title || text.taskTitle}
+                              </Text>
+                            </View>
+
+                            <View
+                              style={[
+                                styles.smallBadge,
+                                {
+                                  backgroundColor: taskStatusColors.bg,
+                                  borderColor: taskStatusColors.border,
+                                },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.smallBadgeText,
+                                  { color: taskStatusColors.text },
+                                ]}
+                              >
+                                {formatTaskStatus(task.status)}
+                              </Text>
+                            </View>
+                          </View>
+
+                          <View style={styles.followUpMetaWrap}>
+                            <View
+                              style={[
+                                styles.followUpMetaPill,
+                                {
+                                  backgroundColor: priorityColors.bg,
+                                  borderColor: priorityColors.border,
+                                },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.followUpMetaText,
+                                  { color: priorityColors.text },
+                                ]}
+                              >
+                                {text.priority}: {formatPriority(task.priority)}
+                              </Text>
+                            </View>
+
+                            <View style={styles.followUpMetaPill}>
+                              <Text style={styles.followUpMetaText}>
+                                {text.assignedTo}:{" "}
+                                {getUserName(task.assignee, "Unassigned")}
+                              </Text>
+                            </View>
+
+                            <View style={styles.followUpMetaPill}>
+                              <Text style={styles.followUpMetaText}>
+                                {text.createdBy}:{" "}
+                                {getUserName(task.creator, "Admin / Staff")}
+                              </Text>
+                            </View>
+                          </View>
+
+                          {task.description?.trim() ? (
+                            <View style={styles.followUpDescriptionBox}>
+                              <Text style={styles.followUpDescriptionLabel}>
+                                {text.taskDescription}
+                              </Text>
+                              <Text style={styles.followUpDescriptionText}>
+                                {task.description}
+                              </Text>
+                            </View>
+                          ) : null}
+
+                          <View style={styles.followUpDatesGrid}>
+                            <View style={styles.followUpDateBox}>
+                              <Text style={styles.followUpDateLabel}>
+                                {text.dueDate}
+                              </Text>
+                              <Text style={styles.followUpDateValue}>
+                                {task.due_date || "—"}
+                              </Text>
+                            </View>
+
+                            <View style={styles.followUpDateBox}>
+                              <Text style={styles.followUpDateLabel}>
+                                {text.completedAt}
+                              </Text>
+                              <Text style={styles.followUpDateValue}>
+                                {formatDate(task.completed_at)}
+                              </Text>
+                            </View>
+
+                            <View style={styles.followUpDateBox}>
+                              <Text style={styles.followUpDateLabel}>
+                                {text.updatedAt}
+                              </Text>
+                              <Text style={styles.followUpDateValue}>
+                                {formatDate(task.updated_at)}
+                              </Text>
+                            </View>
+                          </View>
+                        </View>
+                      );
+                    })}
+                  </View>
+                )}
+              </View>
+
+              <View style={styles.detailSection}>
+                <View style={styles.followUpHeaderRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.detailSectionTitle}>
+                      {text.appointments}
+                    </Text>
+                    <Text style={styles.followUpHint}>
+                      {text.appointmentsHint}
+                    </Text>
+                  </View>
+
+                  <Pressable
+                    style={styles.followUpRefreshBtn}
+                    disabled={!selectedReport || appointmentLoading}
+                    onPress={() => {
+                      if (selectedReport?.id) {
+                        void loadCaseAppointments(selectedReport.id, true);
+                      }
+                    }}
+                  >
+                    {appointmentLoading ? (
+                      <ActivityIndicator color={PURPLE} size="small" />
+                    ) : (
+                      <Ionicons name="refresh" size={17} color={PURPLE} />
+                    )}
+                  </Pressable>
+                </View>
+
+                {appointmentLoading ? (
+                  <View style={styles.followUpLoadingBox}>
+                    <ActivityIndicator color={PURPLE} />
+                    <Text style={styles.followUpLoadingText}>
+                      {text.loadingAppointments}
+                    </Text>
+                  </View>
+                ) : appointmentError ? (
+                  <View style={styles.followUpErrorBox}>
+                    <Ionicons name="alert-circle-outline" size={18} color={RED} />
+                    <Text style={styles.followUpErrorText}>
+                      {appointmentError}
+                    </Text>
+                  </View>
+                ) : selectedAppointments.length === 0 ? (
+                  <View style={styles.followUpEmptyBox}>
+                    <MaterialCommunityIcons
+                      name="calendar-clock-outline"
+                      size={24}
+                      color={PURPLE}
+                    />
+                    <Text style={styles.followUpEmptyText}>
+                      {text.noAppointments}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={styles.followUpList}>
+                    {selectedAppointments.map((appointment) => {
+                      const statusColors = getTaskStatusColors(
+                        appointment.status
+                      );
+
+                      return (
+                        <View
+                          key={appointment.id}
+                          style={styles.followUpTaskCard}
+                        >
+                          <View style={styles.followUpTaskTop}>
+                            <View style={{ flex: 1 }}>
+                              <Text style={styles.followUpTaskCode}>
+                                {appointment.appointment_code ||
+                                  `APT-${appointment.id}`}
+                              </Text>
+                              <Text style={styles.followUpTaskTitle}>
+                                {formatAppointmentType(
+                                  appointment.appointment_type
+                                )}
+                              </Text>
+                            </View>
+
+                            <View
+                              style={[
+                                styles.smallBadge,
+                                {
+                                  backgroundColor: statusColors.bg,
+                                  borderColor: statusColors.border,
+                                },
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.smallBadgeText,
+                                  { color: statusColors.text },
+                                ]}
+                              >
+                                {formatTaskStatus(appointment.status)}
+                              </Text>
+                            </View>
+                          </View>
+
+                          <View style={styles.followUpMetaWrap}>
+                            <View style={styles.followUpMetaPill}>
+                              <Text style={styles.followUpMetaText}>
+                                {text.scheduledAt}:{" "}
+                                {formatDate(appointment.scheduled_at)}
+                              </Text>
+                            </View>
+
+                            <View style={styles.followUpMetaPill}>
+                              <Text style={styles.followUpMetaText}>
+                                {text.assignedTo}:{" "}
+                                {getUserName(
+                                  appointment.assignee,
+                                  "Unassigned"
+                                )}
+                              </Text>
+                            </View>
+
+                            <View style={styles.followUpMetaPill}>
+                              <Text style={styles.followUpMetaText}>
+                                {text.district}:{" "}
+                                {appointment.district || "—"}
+                              </Text>
+                            </View>
+                          </View>
+
+                          {appointment.notes?.trim() ? (
+                            <View style={styles.followUpDescriptionBox}>
+                              <Text style={styles.followUpDescriptionLabel}>
+                                {text.notes}
+                              </Text>
+                              <Text style={styles.followUpDescriptionText}>
+                                {appointment.notes}
+                              </Text>
+                            </View>
+                          ) : null}
+                        </View>
+                      );
+                    })}
+                  </View>
                 )}
               </View>
 
@@ -1612,6 +2471,18 @@ const styles = StyleSheet.create({
     textTransform: "capitalize",
   },
 
+  smallBadge: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+
+  smallBadgeText: {
+    fontWeight: "800",
+    fontSize: 11,
+  },
+
   caseDate: {
     marginTop: 8,
     color: TEXT_MUTED,
@@ -1859,6 +2730,196 @@ const styles = StyleSheet.create({
     marginTop: 2,
     color: TEXT_MUTED,
     fontSize: 12,
+  },
+
+  openEvidenceBtn: {
+    borderRadius: 999,
+    backgroundColor: PURPLE,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+
+  openEvidenceText: {
+    color: "#fff",
+    fontWeight: "800",
+    fontSize: 11,
+  },
+
+  followUpHeaderRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+
+  followUpHint: {
+    color: TEXT_MUTED,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: -3,
+    marginBottom: 8,
+  },
+
+  followUpRefreshBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  followUpLoadingBox: {
+    minHeight: 70,
+    borderRadius: 14,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+
+  followUpLoadingText: {
+    color: TEXT_MUTED,
+    fontWeight: "600",
+  },
+
+  followUpErrorBox: {
+    borderRadius: 14,
+    backgroundColor: "#FFF5F5",
+    borderWidth: 1,
+    borderColor: "#F0CACA",
+    padding: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  followUpErrorText: {
+    flex: 1,
+    color: RED,
+    fontWeight: "700",
+    lineHeight: 18,
+  },
+
+  followUpEmptyBox: {
+    borderRadius: 14,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
+    padding: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  followUpEmptyText: {
+    marginTop: 8,
+    color: TEXT_MUTED,
+    fontWeight: "600",
+    textAlign: "center",
+    lineHeight: 18,
+  },
+
+  followUpList: {
+    gap: 12,
+  },
+
+  followUpTaskCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
+    backgroundColor: "#FFFFFF",
+    padding: 12,
+  },
+
+  followUpTaskTop: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+
+  followUpTaskCode: {
+    color: PURPLE,
+    fontWeight: "900",
+    fontSize: 12,
+  },
+
+  followUpTaskTitle: {
+    marginTop: 3,
+    color: TEXT_DARK,
+    fontWeight: "900",
+    lineHeight: 20,
+  },
+
+  followUpMetaWrap: {
+    marginTop: 10,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+
+  followUpMetaPill: {
+    borderWidth: 1,
+    borderColor: CARD_BORDER,
+    backgroundColor: CARD_ACTIVE,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+
+  followUpMetaText: {
+    color: PURPLE,
+    fontWeight: "700",
+    fontSize: 12,
+  },
+
+  followUpDescriptionBox: {
+    marginTop: 10,
+    borderRadius: 12,
+    backgroundColor: "#FAF8FE",
+    borderWidth: 1,
+    borderColor: "#ECE7F7",
+    padding: 10,
+  },
+
+  followUpDescriptionLabel: {
+    color: TEXT_MUTED,
+    fontSize: 12,
+    fontWeight: "800",
+    marginBottom: 5,
+  },
+
+  followUpDescriptionText: {
+    color: TEXT_DARK,
+    lineHeight: 19,
+  },
+
+  followUpDatesGrid: {
+    marginTop: 10,
+    gap: 8,
+  },
+
+  followUpDateBox: {
+    borderRadius: 12,
+    backgroundColor: "#FAF8FE",
+    borderWidth: 1,
+    borderColor: "#ECE7F7",
+    padding: 10,
+  },
+
+  followUpDateLabel: {
+    color: TEXT_MUTED,
+    fontSize: 12,
+    marginBottom: 4,
+  },
+
+  followUpDateValue: {
+    color: TEXT_DARK,
+    fontWeight: "700",
   },
 
   caseManageButtons: {
